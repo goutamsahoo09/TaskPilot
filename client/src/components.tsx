@@ -14,11 +14,11 @@ import {
 } from "./types";
 export function Brand() {
   return (
-    <a className="brand" href="/" aria-label="TaskFlow home">
+    <a className="brand" href="/" aria-label="TaskPilot home">
       <span className="brand-mark">
         <Check size={21} strokeWidth={3} />
       </span>
-      TaskFlow<span className="brand-dot">.</span>
+      TaskPilot<span className="brand-dot">.</span>
     </a>
   );
 }
