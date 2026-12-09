@@ -355,6 +355,60 @@ export function createApp() {
     if (!result.count) throw new HttpError(404, "Task not found");
     res.status(204).end();
   });
+    // TaskPilot: SQL-based productivity analytics
+  app.get("/api/dashboard/analytics", auth, async (_req, res) => {
+    const userId = res.locals.userId as string;
+
+    const result = await db.$queryRaw<
+      {
+        totalTasks: number;
+        completedTasks: number;
+        overdueTasks: number;
+        highPriority: number;
+        mediumPriority: number;
+        lowPriority: number;
+        completionRate: number;
+      }[]
+    >`
+      SELECT
+        COUNT(*)::int AS "totalTasks",
+
+        COUNT(*) FILTER (
+          WHERE status = 'COMPLETED'
+        )::int AS "completedTasks",
+
+        COUNT(*) FILTER (
+          WHERE "dueDate" < CURRENT_DATE
+          AND status != 'COMPLETED'
+        )::int AS "overdueTasks",
+
+        COUNT(*) FILTER (
+          WHERE priority = 'HIGH'
+        )::int AS "highPriority",
+
+        COUNT(*) FILTER (
+          WHERE priority = 'MEDIUM'
+        )::int AS "mediumPriority",
+
+        COUNT(*) FILTER (
+          WHERE priority = 'LOW'
+        )::int AS "lowPriority",
+
+        COALESCE(
+          ROUND(
+            100.0 * COUNT(*) FILTER (
+              WHERE status = 'COMPLETED'
+            ) / NULLIF(COUNT(*), 0), 2
+          ), 0
+        )::double precision AS "completionRate"
+
+      FROM "Task"
+      WHERE "userId" = ${userId}::uuid
+    `;
+
+    res.json(result[0]);
+  });
+  
   app.get("/api/dashboard/stats", auth, async (_req, res) => {
     const groups = await db.task.groupBy({
       by: ["status"],

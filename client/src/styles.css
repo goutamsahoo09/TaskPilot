@@ -2035,3 +2035,243 @@ input::placeholder, textarea::placeholder { color: var(--pilot-muted); }
 .modal { color: #1e293b; border-color: #e2e8f0; box-shadow: 0 30px 90px #0f172a40; }
 .modal::backdrop { background: #0f172a60; }
 .delete-description, .detail-description, .detail-date { color: #64748b; }
+/* TaskPilot SQL Productivity Analytics */
+
+.analytics-panel {
+  margin: 28px 0;
+}
+
+.analytics-heading {
+  margin-bottom: 18px;
+}
+
+.analytics-heading h2 {
+  font-size: 21px;
+  font-weight: 650;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.analytics-heading p {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.analytics-panel .stat-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.analytics-panel .stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px #0f172a0d;
+}
+
+.analytics-completion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-top: 16px;
+  color: #4338ca;
+  font-weight: 600;
+}
+
+.analytics-completion strong {
+  font-size: 22px;
+  color: #4f46e5;
+}
+/* =====================================
+   TaskPilot Productivity Charts
+   ===================================== */
+
+.analytics-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.chart-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 15px #0f172a05;
+  transition: box-shadow 0.2s ease;
+}
+
+.chart-card:hover {
+  box-shadow: 0 8px 25px #0f172a10;
+}
+
+.chart-card h3 {
+  font-size: 17px;
+  font-weight: 650;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.chart-card p {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Doughnut Chart */
+
+.donut-chart {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  margin: 28px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-center {
+  width: 132px;
+  height: 132px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.donut-center strong {
+  font-size: 36px;
+  font-weight: 750;
+  color: #1e293b;
+}
+
+.donut-center span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Chart Legend */
+
+.chart-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chart-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.chart-legend strong {
+  margin-left: auto;
+  color: #1e293b;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legend-dot.high {
+  background: #ef4444;
+}
+
+.legend-dot.medium {
+  background: #f59e0b;
+}
+
+.legend-dot.low {
+  background: #22c55e;
+}
+
+/* Completion Bar Chart */
+
+.bar-chart {
+  margin-top: 35px;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.chart-track {
+  width: 100%;
+  height: 16px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.chart-fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.5s ease;
+}
+
+.completed-fill {
+  background: linear-gradient(
+    90deg,
+    #16a34a,
+    #4ade80
+  );
+}
+
+.remaining-fill {
+  background: linear-gradient(
+    90deg,
+    #4f46e5,
+    #818cf8
+  );
+}
+
+.chart-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 12px;
+  padding: 22px;
+  margin-top: 30px;
+}
+
+.chart-summary strong {
+  font-size: 36px;
+  font-weight: 750;
+  color: #4f46e5;
+}
+
+.chart-summary span {
+  font-size: 12px;
+  color: #4338ca;
+  margin-top: 5px;
+}
+
+/* Responsive Chart Layout */
+
+@media (max-width: 768px) {
+  .analytics-charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-card,
+  .chart-fill {
+    transition: none;
+  }
+}

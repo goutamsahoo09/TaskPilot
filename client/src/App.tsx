@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import AnalyticsPanel from "./AnalyticsPanel";
 import {
   ArrowDown,
   ArrowDownLeft,
@@ -508,6 +509,9 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
               </section>
             </>
           )}
+          {view === "overview" && (
+  <AnalyticsPanel refresh={refresh} />
+)}
           <section className="tasks-section">
             <div className="section-heading">
               <div>
