@@ -355,6 +355,68 @@ export function createApp() {
     if (!result.count) throw new HttpError(404, "Task not found");
     res.status(204).end();
   });
+  // TaskPilot CSV Export API
+  app.get("/api/dashboard/export", auth, async (_req, res) => {
+    const userId = res.locals.userId as string;
+
+    const tasks = await db.task.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      select: {
+        title: true,
+        description: true,
+        status: true,
+        priority: true,
+        dueDate: true,
+        createdAt: true,
+      },
+    });
+
+    const escapeCSV = (value: unknown): string => {
+      let text = String(value ?? "");
+
+      // Prevent spreadsheet formula injection
+      if (/^\s*[=+\-@＝＋－＠]|^[\t\r\n]/u.test(text)) {
+        text = "'" + text;
+      }
+
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+
+    const headers = [
+      "Task Title",
+      "Description",
+      "Status",
+      "Priority",
+      "Due Date",
+      "Created At",
+    ];
+
+    const rows = tasks.map((task) => [
+      task.title,
+      task.description,
+      task.status,
+      task.priority,
+      task.dueDate
+        ? task.dueDate.toISOString().slice(0, 10)
+        : "",
+      task.createdAt.toISOString(),
+    ]);
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCSV).join(","))
+      .join("\r\n");
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="TaskPilot-Tasks.csv"'
+    );
+
+    res.send("\uFEFF" + csv);
+  });
     // TaskPilot: SQL-based productivity analytics
   app.get("/api/dashboard/analytics", auth, async (_req, res) => {
     const userId = res.locals.userId as string;

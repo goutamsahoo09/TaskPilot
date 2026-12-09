@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import AnalyticsPanel from "./AnalyticsPanel";
+import ThemeToggle from "./ThemeToggle";
 import {
   ArrowDown,
   ArrowDownLeft,
@@ -380,6 +381,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
             </strong>
           </div>
           <div className="topbar-right">
+            <ThemeToggle />
             <span className="today-date">
               <CalendarDays size={15} />
               {new Intl.DateTimeFormat("en", {

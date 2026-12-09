@@ -48,7 +48,11 @@ export default function AnalyticsPanel({
   }
 
   if (!analytics) {
-    return <p role="status">Loading productivity analytics...</p>;
+    return (
+      <p role="status">
+        Loading productivity analytics...
+      </p>
+    );
   }
 
   const metrics = [
@@ -78,17 +82,43 @@ export default function AnalyticsPanel({
     },
   ];
 
+  const highPercentage =
+    analytics.totalTasks === 0
+      ? 0
+      : (analytics.highPriority / analytics.totalTasks) * 100;
+
+  const mediumPercentage =
+    analytics.totalTasks === 0
+      ? 0
+      : ((analytics.highPriority + analytics.mediumPriority) /
+          analytics.totalTasks) *
+        100;
+
   return (
     <section
       className="analytics-panel"
       aria-label="Productivity analytics"
     >
-      <div className="analytics-heading">
-        <h2>Productivity Analytics</h2>
-        <p>
-          SQL-powered insights into your task performance.
-        </p>
+      {/* Analytics Heading and CSV Export */}
+
+      <div className="analytics-heading analytics-toolbar">
+        <div>
+          <h2>Productivity Analytics</h2>
+          <p>
+            SQL-powered insights into your task performance.
+          </p>
+        </div>
+
+        <a
+          href="/api/dashboard/export"
+          className="export-button"
+          download="TaskPilot-Tasks.csv"
+        >
+          ↓ Export CSV
+        </a>
       </div>
+
+      {/* Statistics Cards */}
 
       <div className="stats-grid">
         {metrics.map((metric) => (
@@ -113,121 +143,118 @@ export default function AnalyticsPanel({
           </article>
         ))}
       </div>
-<div className="analytics-charts">
 
-  {/* Priority Distribution Chart */}
-  <article className="chart-card">
-    <h3>Priority Distribution</h3>
-    <p>Breakdown of tasks by priority</p>
+      {/* Productivity Charts */}
 
-    <div
-      className="donut-chart"
-      style={{
-        background:
-          analytics.totalTasks === 0
-            ? "#e2e8f0"
-            : `conic-gradient(
-                #ef4444 0% ${
-                  (analytics.highPriority /
-                    analytics.totalTasks) * 100
-                }%,
-                #f59e0b ${
-                  (analytics.highPriority /
-                    analytics.totalTasks) * 100
-                }% ${
-                  ((analytics.highPriority +
-                    analytics.mediumPriority) /
-                    analytics.totalTasks) * 100
-                }%,
-                #22c55e ${
-                  ((analytics.highPriority +
-                    analytics.mediumPriority) /
-                    analytics.totalTasks) * 100
-                }% 100%
-              )`,
-      }}
-      aria-hidden="true"
-    >
-      <div className="donut-center">
-        <strong>{analytics.totalTasks}</strong>
-        <span>Total Tasks</span>
-      </div>
-    </div>
+      <div className="analytics-charts">
 
-    <div className="chart-legend">
-      <div>
-        <span className="legend-dot high"></span>
-        High
-        <strong>{analytics.highPriority}</strong>
-      </div>
+        {/* Priority Distribution Chart */}
 
-      <div>
-        <span className="legend-dot medium"></span>
-        Medium
-        <strong>{analytics.mediumPriority}</strong>
-      </div>
+        <article className="chart-card">
+          <h3>Priority Distribution</h3>
 
-      <div>
-        <span className="legend-dot low"></span>
-        Low
-        <strong>{analytics.lowPriority}</strong>
-      </div>
-    </div>
-  </article>
+          <p>Breakdown of tasks by priority</p>
 
-  {/* Task Completion Chart */}
-  <article className="chart-card">
-    <h3>Task Completion</h3>
-    <p>Track your overall productivity</p>
+          <div
+            className="donut-chart"
+            style={{
+              background:
+                analytics.totalTasks === 0
+                  ? "#e2e8f0"
+                  : `conic-gradient(
+                      #ef4444 0% ${highPercentage}%,
+                      #f59e0b ${highPercentage}% ${mediumPercentage}%,
+                      #22c55e ${mediumPercentage}% 100%
+                    )`,
+            }}
+            aria-hidden="true"
+          >
+            <div className="donut-center">
+              <strong>{analytics.totalTasks}</strong>
+              <span>Total Tasks</span>
+            </div>
+          </div>
 
-    <div className="bar-chart">
+          <div className="chart-legend">
+            <div>
+              <span className="legend-dot high"></span>
+              High
+              <strong>{analytics.highPriority}</strong>
+            </div>
 
-      <div className="bar-label">
-        <span>Completed</span>
-        <strong>{analytics.completedTasks}</strong>
-      </div>
+            <div>
+              <span className="legend-dot medium"></span>
+              Medium
+              <strong>{analytics.mediumPriority}</strong>
+            </div>
 
-      <div className="chart-track">
-        <div
-          className="chart-fill completed-fill"
-          style={{
-            width: `${analytics.completionRate}%`,
-          }}
-        />
-      </div>
+            <div>
+              <span className="legend-dot low"></span>
+              Low
+              <strong>{analytics.lowPriority}</strong>
+            </div>
+          </div>
+        </article>
 
-      <div className="bar-label">
-        <span>Remaining</span>
-        <strong>
-          {analytics.totalTasks -
-            analytics.completedTasks}
-        </strong>
-      </div>
+        {/* Task Completion Chart */}
 
-      <div className="chart-track">
-        <div
-          className="chart-fill remaining-fill"
-          style={{
-            width: `${
-              analytics.totalTasks === 0
-                ? 0
-                : 100 - analytics.completionRate
-            }%`,
-          }}
-        />
-      </div>
+        <article className="chart-card">
+          <h3>Task Completion</h3>
 
-      <div className="chart-summary">
-        <strong>{analytics.completionRate}%</strong>
-        <span>Overall completion rate</span>
+          <p>Track your overall productivity</p>
+
+          <div className="bar-chart">
+            <div className="bar-label">
+              <span>Completed</span>
+              <strong>{analytics.completedTasks}</strong>
+            </div>
+
+            <div className="chart-track">
+              <div
+                className="chart-fill completed-fill"
+                style={{
+                  width: `${analytics.completionRate}%`,
+                }}
+              />
+            </div>
+
+            <div className="bar-label">
+              <span>Remaining</span>
+              <strong>
+                {analytics.totalTasks -
+                  analytics.completedTasks}
+              </strong>
+            </div>
+
+            <div className="chart-track">
+              <div
+                className="chart-fill remaining-fill"
+                style={{
+                  width: `${
+                    analytics.totalTasks === 0
+                      ? 0
+                      : 100 - analytics.completionRate
+                  }%`,
+                }}
+              />
+            </div>
+
+            <div className="chart-summary">
+              <strong>
+                {analytics.completionRate}%
+              </strong>
+
+              <span>Overall completion rate</span>
+            </div>
+          </div>
+        </article>
       </div>
 
-    </div>
-  </article>
+      {/* SQL Completion Rate */}
 
-</div>
       <div className="analytics-completion">
         <span>SQL Completion Rate</span>
+
         <strong>{analytics.completionRate}%</strong>
       </div>
     </section>
