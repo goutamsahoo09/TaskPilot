@@ -5,13 +5,23 @@ import {
   type ReactNode,
   type FormEvent,
 } from "react";
-import { X, Plus, ArrowUpRight, CircleCheck, Check } from "lucide-react";
+
+import {
+  X,
+  Plus,
+  ArrowUpRight,
+  CircleCheck,
+  Check,
+} from "lucide-react";
+
 import {
   priorityLabels,
   statusLabels,
+  categoryLabels,
   type Task,
   type TaskInput,
 } from "./types";
+
 export function Brand() {
   return (
     <a className="brand" href="/" aria-label="TaskPilot home">
@@ -22,6 +32,7 @@ export function Brand() {
     </a>
   );
 }
+
 export function Modal({
   title,
   children,
@@ -36,17 +47,21 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+
   useEffect(() => {
     const dialog = ref.current!;
     const previous = document.activeElement as HTMLElement | null;
+
     dialog.showModal();
     document.body.style.overflow = "hidden";
+
     return () => {
       dialog.close();
       document.body.style.overflow = "";
       previous?.focus();
     };
   }, []);
+
   return (
     <dialog
       ref={ref}
@@ -66,6 +81,7 @@ export function Modal({
             <span className="eyebrow">YOUR WORKSPACE</span>
             <h2 id="modal-title">{title}</h2>
           </div>
+
           <button
             className="icon-button"
             aria-label="Close dialog"
@@ -75,11 +91,13 @@ export function Modal({
             <X size={20} />
           </button>
         </div>
+
         {children}
       </div>
     </dialog>
   );
 }
+
 export function TaskForm({
   task,
   onSave,
@@ -89,26 +107,35 @@ export function TaskForm({
   onSave: (input: TaskInput) => Promise<void>;
   onClose: () => void;
 }) {
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     const form = new FormData(e.currentTarget);
+
     setBusy(true);
     setError("");
+
     try {
       await onSave({
         title: String(form.get("title")).trim(),
         description: String(form.get("description")).trim(),
         status: form.get("status") as TaskInput["status"],
         priority: form.get("priority") as TaskInput["priority"],
+        category: form.get("category") as TaskInput["category"],
         dueDate: String(form.get("dueDate")) || null,
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save task");
+      setError(
+        e instanceof Error ? e.message : "Could not save task"
+      );
+
       setBusy(false);
     }
   }
+
   return (
     <Modal
       title={task ? "Edit task" : "Make your next move."}
@@ -118,6 +145,7 @@ export function TaskForm({
       <form onSubmit={submit} className="task-form">
         <label>
           Task title
+
           <input
             name="title"
             autoFocus
@@ -127,8 +155,10 @@ export function TaskForm({
             placeholder="What would you like to get done?"
           />
         </label>
+
         <label>
           Description <span className="optional">optional</span>
+
           <textarea
             name="description"
             rows={4}
@@ -137,9 +167,11 @@ export function TaskForm({
             placeholder="Add a little context…"
           />
         </label>
+
         <div className="form-grid">
           <label>
             Status
+
             <select
               aria-label="Status"
               name="status"
@@ -152,8 +184,10 @@ export function TaskForm({
               ))}
             </select>
           </label>
+
           <label>
             Priority
+
             <select
               aria-label="Priority"
               name="priority"
@@ -167,19 +201,42 @@ export function TaskForm({
             </select>
           </label>
         </div>
-        <label>
-          Due date <span className="optional">optional</span>
-          <input
-            type="date"
-            name="dueDate"
-            defaultValue={task?.dueDate?.slice(0, 10)}
-          />
-        </label>
+
+        <div className="form-grid">
+          <label>
+            Category
+
+            <select
+              aria-label="Category"
+              name="category"
+              defaultValue={task?.category ?? "OTHER"}
+              required
+            >
+              {Object.entries(categoryLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Due date <span className="optional">optional</span>
+
+            <input
+              type="date"
+              name="dueDate"
+              defaultValue={task?.dueDate?.slice(0, 10)}
+            />
+          </label>
+        </div>
+
         {error && (
           <p className="error-box" role="alert">
             {error}
           </p>
         )}
+
         <div className="modal-actions">
           <button
             type="button"
@@ -189,8 +246,10 @@ export function TaskForm({
           >
             Cancel
           </button>
+
           <button className="button primary" disabled={busy}>
             {busy ? "Saving…" : task ? "Save changes" : "Create task"}
+
             <Plus size={16} />
           </button>
         </div>
@@ -198,6 +257,7 @@ export function TaskForm({
     </Modal>
   );
 }
+
 export function EmptyState({
   filtered,
   onCreate,
@@ -212,21 +272,25 @@ export function EmptyState({
       <span className="empty-icon">
         <CircleCheck size={30} />
       </span>
+
       <h3>
         {filtered
           ? "No tasks match just yet."
           : "Good things start with a task."}
       </h3>
+
       <p>
         {filtered
           ? "Try a different search or give your filters a fresh start."
           : "Clear your head. Add your first task and take it one step at a time."}
       </p>
+
       <button
         className="button secondary"
         onClick={filtered ? onReset : onCreate}
       >
         {filtered ? "Clear filters" : "Create your first task"}
+
         <ArrowUpRight size={16} />
       </button>
     </div>

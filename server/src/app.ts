@@ -281,15 +281,16 @@ export function createApp() {
   });
   app.use("/api/tasks", auth);
   app.get("/api/tasks", async (req, res) => {
-    const { search, status, priority, page, limit } = filterSchema.parse(
-      req.query,
-    );
-    const where: Prisma.TaskWhereInput = {
-      userId: res.locals.userId,
-      ...(status && { status }),
-      ...(priority && { priority }),
-      ...(search && { title: { contains: search, mode: "insensitive" } }),
-    };
+    const { search, status, priority, category, page, limit } =
+  filterSchema.parse(req.query);
+
+const where: Prisma.TaskWhereInput = {
+  userId: res.locals.userId,
+  ...(status && { status }),
+  ...(priority && { priority }),
+  ...(category && { category }),
+  ...(search && { title: { contains: search, mode: "insensitive" } }),
+};
     const [tasks, total] = await db.$transaction([
       db.task.findMany({
         where,

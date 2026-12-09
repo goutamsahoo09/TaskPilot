@@ -2551,4 +2551,99 @@ input::placeholder, textarea::placeholder { color: var(--pilot-muted); }
 
 [data-theme="dark"] .export-button:hover {
   background: #15803d;
+}/* ========================================
+   TaskPilot Category Badges
+   ======================================== */
+
+.category-badge,
+.task-title .category-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.task-title .category-badge {
+  margin-top: 5px;
+}
+
+/* Study */
+.category-study,
+.task-title .category-study {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* Work */
+.category-work,
+.task-title .category-work {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+/* Personal */
+.category-personal,
+.task-title .category-personal {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+/* Fitness */
+.category-fitness,
+.task-title .category-fitness {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* Other */
+.category-other,
+.task-title .category-other {
+  background: #e5e7eb;
+  color: #4b5563;
+}
+
+/* Dark mode category badges */
+
+[data-theme="dark"] .category-study {
+  background: #172554;
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .category-work {
+  background: #2e1065;
+  color: #c4b5fd;
+}
+
+[data-theme="dark"] .category-personal {
+  background: #431407;
+  color: #fdba74;
+}
+
+[data-theme="dark"] .category-fitness {
+  background: #052e16;
+  color: #86efac;
+}
+
+[data-theme="dark"] .category-other {
+  background: #374151;
+  color: #d1d5db;
+}
+
+/* Responsive category filters */
+
+.filter-selects {
+  flex-wrap: wrap;
+}
+
+#category-filter {
+  min-width: 130px;
+}
+
+.detail-badges {
+  flex-wrap: wrap;
 }

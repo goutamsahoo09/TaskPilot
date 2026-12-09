@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import AnalyticsPanel from "./AnalyticsPanel";
 import ThemeToggle from "./ThemeToggle";
@@ -34,6 +35,8 @@ import { Brand, EmptyState, Modal, TaskForm } from "./components";
 import {
   priorityLabels,
   statusLabels,
+  categoryLabels,
+  type Category,
   type Priority,
   type Stats,
   type Status,
@@ -44,6 +47,15 @@ import {
 } from "./types";
 
 type View = "overview" | "tasks" | "completed";
+function CategoryBadge({ category }: { category: Category }) {
+  const value = category ?? "OTHER";
+  return (
+    <span className={`category-badge category-${value.toLowerCase()}`}>
+      {categoryLabels[value]}
+    </span>
+  );
+}
+
 export default function App() {
   const [user, setUser] = useState<User | null>(null),
     [initializing, setInitializing] = useState(true),
@@ -95,6 +107,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
     [debounced, setDebounced] = useState(""),
     [status, setStatus] = useState<Status | "">(""),
     [priority, setPriority] = useState<Priority | "">(""),
+    [category, setCategory] = useState<Category | "">(""),
     [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
@@ -147,6 +160,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
         status: view === "completed" ? "COMPLETED" : status,
       }),
       ...(priority && { priority }),
+      ...(category && { category }),
     });
     void Promise.all([
       api<TaskPage>(`/tasks?${params}`),
@@ -172,7 +186,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
     return () => {
       generation.current++;
     };
-  }, [debounced, status, priority, page, view, refresh, onLogout]);
+  }, [debounced, status, priority, category, page, view, refresh, onLogout]);
   // Menus close on Escape and outside clicks, and when their action is chosen.
   useEffect(() => {
     if (!activeMenu) return;
@@ -191,6 +205,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
     setView(next);
     setStatus("");
     setPriority("");
+    setCategory("");
     setSearch("");
     setDebounced("");
     setPage(1);
@@ -255,7 +270,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
       setBusy(false);
     }
   }
-  const filtered = Boolean(search || status || priority);
+  const filtered = Boolean(search || status || priority || category);
   const completion = stats?.total
     ? Math.round((stats.completed / stats.total) * 100)
     : 0;
@@ -592,6 +607,22 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                     </option>
                   ))}
                 </select>
+                <label className="sr-only" htmlFor="category-filter">
+                  Filter by category
+                </label>
+                <select
+                  id="category-filter"
+                  value={category}
+                  onChange={(e) => {
+                    setCategory(e.target.value as Category | "");
+                    setPage(1);
+                  }}
+                >
+                  <option value="">All categories</option>
+                  {Object.entries(categoryLabels).map(([v, l]) => (
+                    <option key={v} value={v}>{l}</option>
+                  ))}
+                </select>
               </div>
             </div>
             {error && (
@@ -612,6 +643,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                 onReset={() => {
                   setSearch("");
                   setPriority("");
+                  setCategory("");
                   setStatus("");
                   setPage(1);
                 }}
@@ -665,6 +697,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
                                   {task.description && (
                                     <span>{task.description}</span>
                                   )}
+                                  <CategoryBadge category={task.category} />
                                 </button>
                               </div>
                             </td>
@@ -863,6 +896,7 @@ function Workspace({ user, onLogout }: { user: User; onLogout: () => void }) {
             <span className={`priority-badge ${detail.priority.toLowerCase()}`}>
               {priorityLabels[detail.priority]} priority
             </span>
+            <CategoryBadge category={detail.category} />
           </div>
           <p className="detail-description">
             {detail.description || "No description added."}
